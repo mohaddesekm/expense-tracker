@@ -1,16 +1,19 @@
-import type { Transaction } from '../../types';
+import type { Transaction, Category } from '../../types';
 import { useTranslation } from 'react-i18next';
 import { EllipsisVertical } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
+import { categoryIcons } from '../categories/categoryIcons';
 
 type TransactionListProps = {
     transactions: Transaction[];
+    categories: Category[];
     onDelete: (id: string) => void;
     onEdit: (Transaction: Transaction) => void;
 };
 
 export default function TransactionList({
     transactions,
+    categories,
     onDelete,
     onEdit,
 }: TransactionListProps) {
@@ -154,9 +157,28 @@ export default function TransactionList({
                                         </span>
                                     </td>
                                     <td className="text-nowrap px-3 py-4 font-semibold text-slate-900 dark:text-slate-100">
-                                        {t(
-                                            `TransactionForm.${transaction.category}`,
-                                        )}
+                                        {(() => {
+                                            const category = categories.find(
+                                                (item) =>
+                                                    item.id ===
+                                                    transaction.categoryId,
+                                            );
+
+                                            if (!category) return '-';
+
+                                            const Icon =
+                                                categoryIcons[category.icon];
+
+                                            return (
+                                                <div className="flex items-center gap-2">
+                                                    <Icon
+                                                        size={17}
+                                                        className="text-slate-500 dark:text-slate-400"
+                                                    />
+                                                    <span>{category.name}</span>
+                                                </div>
+                                            );
+                                        })()}
                                     </td>
                                 </tr>
                             ))}

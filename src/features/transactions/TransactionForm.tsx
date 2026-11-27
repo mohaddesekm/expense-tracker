@@ -1,9 +1,5 @@
 import { useEffect, useState, useRef } from 'react';
-import type {
-    NewTransaction,
-    Transaction,
-    TransactionCategory,
-} from '../../types';
+import type { NewTransaction, Transaction, Category } from '../../types';
 import { useTranslation } from 'react-i18next';
 
 type TransactionFormProps = {
@@ -11,6 +7,7 @@ type TransactionFormProps = {
     isOpen: boolean;
     editingTransaction: Transaction | null;
     onUpdate: (transaction: Transaction) => void;
+    categories: Category[];
 };
 
 export default function TransactionForm({
@@ -18,6 +15,7 @@ export default function TransactionForm({
     isOpen,
     editingTransaction,
     onUpdate,
+    categories,
 }: TransactionFormProps) {
     const { t } = useTranslation();
     const [title, setTitle] = useState('');
@@ -25,7 +23,7 @@ export default function TransactionForm({
     const [type, setType] = useState<'income' | 'expense'>('expense');
     const [date, setDate] = useState('');
     const titleInputRef = useRef<HTMLInputElement>(null);
-    const [category, setCategory] = useState<TransactionCategory>('food');
+    const [categoryId, setCategoryId] = useState('');
 
     useEffect(() => {
         if (!isOpen) return;
@@ -43,25 +41,36 @@ export default function TransactionForm({
             setAmount(editingTransaction.amount);
             setType(editingTransaction.type);
             setDate(editingTransaction.date);
-            setCategory(editingTransaction.category);
+            setCategoryId(editingTransaction.categoryId);
         } else {
             setTitle('');
             setAmount(0);
             setType('expense');
             setDate('');
-            setCategory('other');
+
+            const defaultCategory = categories.find(
+                (category) => category.type === 'expense',
+            );
+            setCategoryId(defaultCategory?.id ?? '');
         }
-    }, [editingTransaction]);
+    }, [editingTransaction, categories]);
 
     function handleTypeChange(newType: 'income' | 'expense') {
         setType(newType);
-        setCategory(newType === 'income' ? 'salary' : 'other');
+
+        const firstCategory = categories.find(
+            (category) => category.type === newType,
+        );
+
+        if (firstCategory) {
+            setCategoryId(firstCategory.id);
+        }
     }
 
     function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
         event.preventDefault();
 
-        if (!title.trim() || amount <= 0 || !date) {
+        if (!title.trim() || amount <= 0 || !date || !categoryId) {
             return;
         }
 
@@ -72,7 +81,7 @@ export default function TransactionForm({
                 amount,
                 type,
                 date,
-                category,
+                categoryId,
             });
         } else {
             onAdd({
@@ -80,7 +89,7 @@ export default function TransactionForm({
                 amount,
                 type,
                 date,
-                category,
+                categoryId,
             });
         }
 
@@ -88,7 +97,11 @@ export default function TransactionForm({
         setAmount(0);
         setType('expense');
         setDate('');
-        setCategory('food');
+
+        const defaultCategory = categories.find(
+            (category) => category.type === 'expense',
+        );
+        setCategoryId(defaultCategory?.id ?? '');
     }
 
     const inputClasses =
@@ -96,11 +109,6 @@ export default function TransactionForm({
 
     const labelClasses =
         'text-sm font-medium text-slate-700 dark:text-slate-300';
-
-    const categories: TransactionCategory[] =
-        type === 'expense'
-            ? ['food', 'transport', 'shopping', 'bills', 'other']
-            : ['salary', 'other'];
 
     return (
         <form
@@ -175,18 +183,16 @@ export default function TransactionForm({
                     {t('TransactionForm.category')}
                     <select
                         className={inputClasses}
-                        value={category}
-                        onChange={(event) =>
-                            setCategory(
-                                event.target.value as TransactionCategory,
-                            )
-                        }
+                        value={categoryId}
+                        onChange={(event) => setCategoryId(event.target.value)}
                     >
-                        {categories.map((item) => (
-                            <option key={item} value={item}>
-                                {t(`TransactionForm.${item}`)}
-                            </option>
-                        ))}
+                        {categories
+                            .filter((item) => item.type === type)
+                            .map((item) => (
+                                <option key={item.id} value={item.id}>
+                                    {item.name}
+                                </option>
+                            ))}
                     </select>
                 </label>
             </div>

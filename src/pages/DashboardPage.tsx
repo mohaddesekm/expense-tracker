@@ -9,6 +9,7 @@ import {
 } from '../utils/transactions';
 import TransactionForm from '../features/transactions/TransactionForm';
 import TransactionList from '../features/transactions/TransactionList';
+import { useCategories } from '../features/categories/useCategories';
 
 type DashboardPageProps = {
     isCollapsed: boolean;
@@ -49,6 +50,7 @@ export default function DashboardPage({ isCollapsed }: DashboardPageProps) {
     const balance = calculateBalance(transactionList);
     const income = calculateIncome(transactionList);
     const expenses = calculateExpenses(transactionList);
+    const { categories } = useCategories();
 
     function handleAddTransaction(newTransaction: NewTransaction) {
         const transaction: Transaction = {
@@ -115,7 +117,9 @@ export default function DashboardPage({ isCollapsed }: DashboardPageProps) {
 
                     <button
                         type="button"
-                        onClick={() => setIsFormOpen(true)}
+                        onClick={() => {
+                            setIsFormOpen(true);
+                        }}
                         className="cursor-pointer rounded-xl bg-blue-600 px-5 py-3 font-semibold text-white shadow-sm transition duration-300 hover:bg-blue-700"
                     >
                         + {t('dashboardPage.addTransaction')}
@@ -148,6 +152,7 @@ export default function DashboardPage({ isCollapsed }: DashboardPageProps) {
                     onDelete={handleDeleteTransaction}
                     onEdit={handleEditTransaction}
                     transactions={transactionList}
+                    categories={categories}
                 />
 
                 {/* Add Transaction Modal */}
@@ -186,6 +191,7 @@ export default function DashboardPage({ isCollapsed }: DashboardPageProps) {
                             isOpen={isFormOpen}
                             onUpdate={handleUpdateTransaction}
                             editingTransaction={editingTransaction}
+                            categories={categories}
                         />
                     </div>
                 </div>
