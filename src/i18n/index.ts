@@ -58,7 +58,7 @@ const resources = {
 
             // TransactionList
             TransactionList: {
-                recentTransactions: 'Recent Transactions',
+                recentTransactions: '4 Recent Transactions',
                 noTransactions: 'No transactions yet.',
             },
 
@@ -156,7 +156,7 @@ const resources = {
 
             // TransactionList
             TransactionList: {
-                recentTransactions: 'تراکنش‌های اخیر',
+                recentTransactions: '4 تراکنش اخیر',
                 noTransactions: 'هنور تراکنشی وجود ندارد.',
             },
 

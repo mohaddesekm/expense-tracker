@@ -40,6 +40,8 @@ export default function TransactionList({
         };
     }, []);
 
+    const recentTransactions = transactions.slice(0, 4);
+
     return (
         <section
             dir={isPersian ? 'rtl' : 'ltr'}
@@ -77,7 +79,7 @@ export default function TransactionList({
                         </thead>
 
                         <tbody>
-                            {transactions.map((transaction) => (
+                            {recentTransactions.map((transaction) => (
                                 <tr
                                     key={transaction.id}
                                     className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"

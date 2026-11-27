@@ -94,6 +94,10 @@ export default function DashboardPage({ isCollapsed }: DashboardPageProps) {
         localStorage.setItem('transactions', JSON.stringify(transactionList));
     }, [transactionList]);
 
+    const recentTransactions = [...transactionList]
+        .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+        .slice(0, 4);
+
     return (
         <main
             className={`min-h-screen bg-slate-50 p-6 ${isCollapsed ? 'ps-12' : ''} text-slate-900 transition-colors duration-300 dark:bg-slate-950 dark:text-slate-100`}
@@ -151,7 +155,7 @@ export default function DashboardPage({ isCollapsed }: DashboardPageProps) {
                 <TransactionList
                     onDelete={handleDeleteTransaction}
                     onEdit={handleEditTransaction}
-                    transactions={transactionList}
+                    transactions={recentTransactions}
                     categories={categories}
                 />
 
