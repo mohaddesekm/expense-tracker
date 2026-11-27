@@ -10,6 +10,7 @@ import CategoriesPage from './pages/CategoriesPage';
 import ReportsPage from './pages/ReportsPage';
 import SettingsPage from './pages/SettingsPage';
 import { Menu } from 'lucide-react';
+import type { Transaction } from './types';
 
 export default function App() {
     const [isMobileOpen, setIsMobileOpen] = useState(false);
@@ -18,6 +19,28 @@ export default function App() {
 
         return savedCollapsed === 'true';
     });
+    const [transactionList, setTransactionList] = useState<Transaction[]>(
+        () => {
+            const savedTransactions = localStorage.getItem('transactions');
+
+            if (!savedTransactions) return [];
+
+            try {
+                const parsedTransactions: unknown =
+                    JSON.parse(savedTransactions);
+
+                if (!Array.isArray(parsedTransactions)) return [];
+
+                return parsedTransactions as Transaction[];
+            } catch {
+                return [];
+            }
+        },
+    );
+
+    useEffect(() => {
+        localStorage.setItem('transactions', JSON.stringify(transactionList));
+    }, [transactionList]);
 
     useEffect(() => {
         localStorage.setItem(
@@ -25,6 +48,22 @@ export default function App() {
             isCollapsed ? 'true' : 'false',
         );
     }, [isCollapsed]);
+
+    function handleDeleteTransaction(id: string) {
+        setTransactionList((prev) =>
+            prev.filter((transaction) => transaction.id !== id),
+        );
+    }
+
+    function handleEditTransaction(updatedTransaction: Transaction) {
+        setTransactionList((prev) =>
+            prev.map((transaction) =>
+                transaction.id === updatedTransaction.id
+                    ? updatedTransaction
+                    : transaction,
+            ),
+        );
+    }
 
     return (
         <div className="min-h-screen bg-slate-50 dark:bg-slate-950 md:flex">
@@ -60,13 +99,22 @@ export default function App() {
                         <Route
                             path="/"
                             element={
-                                <DashboardPage isCollapsed={isCollapsed} />
+                                <DashboardPage
+                                    isCollapsed={isCollapsed}
+                                    transactionList={transactionList}
+                                    setTransactionList={setTransactionList}
+                                />
                             }
                         />
                         <Route
                             path="/transactions"
                             element={
-                                <TransactionsPage isCollapsed={isCollapsed} />
+                                <TransactionsPage
+                                    isCollapsed={isCollapsed}
+                                    transactionList={transactionList}
+                                    onDelete={handleDeleteTransaction}
+                                    onEdit={handleEditTransaction}
+                                />
                             }
                         />
                         <Route

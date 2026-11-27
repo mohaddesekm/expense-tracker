@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import SummaryCard from '../components/SummaryCard';
 import type { Transaction, NewTransaction } from '../types';
@@ -13,36 +13,17 @@ import { useCategories } from '../features/categories/useCategories';
 
 type DashboardPageProps = {
     isCollapsed: boolean;
+    transactionList: Transaction[];
+    setTransactionList: React.Dispatch<React.SetStateAction<Transaction[]>>;
 };
 
-export default function DashboardPage({ isCollapsed }: DashboardPageProps) {
+export default function DashboardPage({
+    isCollapsed,
+    transactionList,
+    setTransactionList,
+}: DashboardPageProps) {
     const { t } = useTranslation();
     const [isFormOpen, setIsFormOpen] = useState(false);
-    const [transactionList, setTransactionList] = useState<Transaction[]>(
-        () => {
-            const savedTransactions = localStorage.getItem('transactions');
-
-            if (!savedTransactions) {
-                return [];
-            }
-
-            try {
-                const parsedTransactions: unknown =
-                    JSON.parse(savedTransactions);
-
-                if (!Array.isArray(parsedTransactions)) {
-                    return [];
-                }
-
-                return parsedTransactions.map((transaction) => ({
-                    ...transaction,
-                    category: transaction.category ?? 'other',
-                })) as Transaction[];
-            } catch {
-                return [];
-            }
-        },
-    );
 
     const [editingTransaction, setEditingTransaction] =
         useState<Transaction | null>(null);
@@ -89,10 +70,6 @@ export default function DashboardPage({ isCollapsed }: DashboardPageProps) {
         setIsFormOpen(false);
         setEditingTransaction(null);
     }
-
-    useEffect(() => {
-        localStorage.setItem('transactions', JSON.stringify(transactionList));
-    }, [transactionList]);
 
     const recentTransactions = [...transactionList]
         .sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())

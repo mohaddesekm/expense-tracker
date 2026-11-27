@@ -68,6 +68,12 @@ const resources = {
                 delete: 'Delete',
             },
 
+            // TransactionsPage
+            transactionsPage: {
+                title: 'Transactions',
+                description: 'You can see all your transactions.',
+            },
+
             // categoriesPage
             categoriesPage: {
                 title: 'Categories',
@@ -164,6 +170,11 @@ const resources = {
             common: {
                 edit: 'ویرایش',
                 delete: 'حذف',
+            },
+
+            transactionsPage: {
+                title: 'تراکنش‌ها',
+                description: 'همه تراکنش‌های خود را مشاهده می‌کنید.',
             },
 
             // categoriesPage

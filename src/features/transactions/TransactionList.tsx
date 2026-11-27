@@ -9,6 +9,7 @@ type TransactionListProps = {
     categories: Category[];
     onDelete: (id: string) => void;
     onEdit: (Transaction: Transaction) => void;
+    showTitle?: boolean;
 };
 
 export default function TransactionList({
@@ -16,6 +17,7 @@ export default function TransactionList({
     categories,
     onDelete,
     onEdit,
+    showTitle = true,
 }: TransactionListProps) {
     const { t, i18n } = useTranslation();
     const isPersian = i18n.resolvedLanguage?.startsWith('fa') ?? false;
@@ -40,16 +42,16 @@ export default function TransactionList({
         };
     }, []);
 
-    const recentTransactions = transactions.slice(0, 4);
-
     return (
         <section
             dir={isPersian ? 'rtl' : 'ltr'}
             className="mt-8 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900"
         >
-            <h2 className="mb-5 text-lg font-bold text-slate-900 dark:text-white">
-                {t('TransactionList.recentTransactions')}
-            </h2>
+            {showTitle && (
+                <h2 className="mb-5 text-lg font-bold text-slate-900 dark:text-white">
+                    {t('TransactionList.recentTransactions')}
+                </h2>
+            )}
 
             {transactions.length === 0 ? (
                 <p className="text-sm text-slate-500 dark:text-slate-400">
@@ -79,7 +81,7 @@ export default function TransactionList({
                         </thead>
 
                         <tbody>
-                            {recentTransactions.map((transaction) => (
+                            {transactions.map((transaction) => (
                                 <tr
                                     key={transaction.id}
                                     className="border-b border-slate-100 transition-colors last:border-0 hover:bg-slate-50 dark:border-slate-800 dark:hover:bg-slate-800/60"
